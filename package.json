@@ -31,10 +31,10 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "@versatiles/style": "^8.1.1",
-    "@versatiles/versatiles-rs": "^5.6.0",
+    "@versatiles/style": "^9.1.2",
+    "@versatiles/versatiles-rs": "^5.13.0",
     "npm-check-updates": "^23.1.1",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.1",
     "typescript": "^7.0.2"
   }
 }
