@@ -169,6 +169,7 @@ describe('joinTilesets', { skip }, () => {
 		assert.deepEqual(containerProblems(actual, expected), []);
 		// the keys versatiles' own tileJson() leaves out are there too
 		assert.equal(actual.attribution, tilesetMeta.attribution);
+		assert.equal(actual.license, tilesetMeta.license);
 		assert.equal(actual['landcover:githash'], 'abc123');
 	});
 });
@@ -233,6 +234,7 @@ describe('container metadata', () => {
 			name: tilesetMeta.name,
 			description: tilesetMeta.description,
 			attribution: tilesetMeta.attribution,
+			license: tilesetMeta.license,
 			version: tilesetMeta.version,
 			type: 'overlay',
 			tile_schema: SCHEMA,

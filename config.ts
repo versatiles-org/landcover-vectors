@@ -359,10 +359,12 @@ const OSM_ATTRIBUTION =
 	'<a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>';
 
 // metadata embedded in the generated tilesets; `description` carries ESA's required credit word for word. OSM's
-// land use is burned in, so the container falls under OSM's licence, the ODbL, too.
+// land use is burned in, so the container falls under OSM's licence, the ODbL, too; `license` says so as an SPDX
+// expression.
 export const meta = {
 	name: 'VersaTiles Landcover Vectors',
-	attribution: `${OSM_ATTRIBUTION} · <a href="https://esa-worldcover.org/en/data-access">ESA WorldCover 2021</a> (<a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)`,
+	attribution: `${OSM_ATTRIBUTION} · <a href="https://esa-worldcover.org/en/data-access">© ESA WorldCover project 2021</a> (<a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)`,
+	license: 'ODbL-1.0 AND CC-BY-4.0',
 	description: `Global land cover for zoom levels 0-${MAXLEVEL} from ESA WorldCover 2021 (v200) with OpenStreetMap's land use burned in, in one layer, landcover, with Shortbread's kinds. © OpenStreetMap contributors, ODbL. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium`,
 	// the tileset's revision (MBTiles `version`): raise it with every published build whose tiles differ
 	version: '4',
