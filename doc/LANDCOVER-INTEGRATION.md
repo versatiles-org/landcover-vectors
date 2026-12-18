@@ -85,7 +85,7 @@ Each land cover layer is a copy of the stock fill for its kinds, with these chan
 So the land cover is opaque up to z12, fades to 25 % by z14, and stays at 25 % above that. It never disappears
 completely, so land OSM doesn't map keeps a hint of colour.
 
-No merge and no `vector_filter_features` are needed. Lakes need no special handling either: from z4, OSM's lakes draw
+No merge and no [`vector_filter_features`](https://versatiles.org/versatiles-rs/vpl/vector_filter_features.html) are needed. Lakes need no special handling either: from z4, OSM's lakes draw
 above the land cover's `water`, which still shows where OSM has no lake.
 
 versatiles-style draws it from v8 on, with `features.landcover`: 9 layers, one for each stock fill that draws one of

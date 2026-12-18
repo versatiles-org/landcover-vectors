@@ -377,7 +377,7 @@ requires the histogram to count every pixel of the window as well.
 `lib/assemble.ts` copies the per-zoom tiles into `data/landcover.mbtiles` (zooms, like blocks, never share a
 tile, so this is a plain copy, nothing is decoded), and versatiles (`@versatiles/versatiles-rs`, in the build's own
 process) packs it with brotli into `data/landcover-vector.versatiles`, the name it is published under. Its whole metadata is one TileJSON,
-`data/tmp/container-meta.json`, which `meta_update tilejson_file=…` puts in place of the mbtiles' own:
+`data/tmp/container-meta.json`, which [`meta_update`](https://versatiles.org/versatiles-rs/vpl/meta_update.html) `tilejson_file=…` puts in place of the mbtiles' own:
 `tile_schema: versatiles/landcover@1.0` (see [what's in the tiles](#whats-in-the-tiles)); name, description, attribution,
 revision (`version`), center and the layer descriptions from `meta` in `config.ts`; bounds, zooms and layers of
 the joined tileset; and, like the `planetiler:*` keys of `osm-vector.versatiles`, the build it came from:
