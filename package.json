@@ -30,11 +30,11 @@
     "upgrade": "vrt deps-upgrade"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@versatiles/release-tool": "^3.0.0",
     "@versatiles/style": "^9.1.3",
-    "@versatiles/versatiles-rs": "^5.17.0",
-    "prettier": "^3.10.1",
-    "typescript": "^7.0.2"
+    "@versatiles/versatiles-rs": "^5.20.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
   }
 }
