@@ -56,6 +56,7 @@ export function cacheValues(): Values {
 		tippecanoe: [...TIPPECANOE_ARGS, ...TIPPECANOE_COMPACT], // each block tiles itself, and its tiles are cached (lib/assemble.ts)
 		smooth: SMOOTH_RENDERED,
 		outline: OUTLINE,
+		...(process.env.LANDCOVER_BLOOD_KERNEL ? { outlineBackend: 'blood' } : {}),
 		// what matters is the tolerance per zoom, not how it is written: sample the function
 		simplify: Array.from({ length: MAXLEVEL + 1 }, (_, z) => simplifyForLevel(z)),
 		layer: LAYER,

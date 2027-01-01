@@ -2,4 +2,5 @@
 *.qml
 *.versatiles
 /data
+/data-blood
 /node_modules

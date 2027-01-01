@@ -1,0 +1,209 @@
+{
+	"upstream_commit": "738ea27ad85b6bd17a784cd4e6817c4335b37864",
+	"host": "Apple M3 Pro, Linux ARM64 via OrbStack",
+	"versions": {
+		"blood": "0.0.28",
+		"gdal": "3.13.3",
+		"node": "26.12.1",
+		"tippecanoe": "2.79.0"
+	},
+	"protocol": "One sequential run per block, implementation and cap. Linux cgroup v2 with swap disabled. Peak is memory.peak, including page cache. Both cases use GDAL polygonization, coverage simplification and Tippecanoe. Timing starts with the prepared regional rasters and ends with the block MBTiles. All blocks use default z10 options.",
+	"input": "ESA WorldCover v200 and matching Geofabrik OSM snapshots. California uses the upstream OSM water polygons rasterized with half-pixel simplification.",
+	"verification": "Match each compressed MVT payload by zoom, column and TMS row, then compare bytes. The Arizona Blood run at 384 MiB produced feature geometry identical to the control before failing downstream.",
+	"summary": {
+		"total_blocks": 4,
+		"controls_tiles_exact": 238,
+		"median_full_block_elapsed_reduction_percent": 22.00435457613316,
+		"median_rounding_speedup": 4.863872512469633,
+		"median_control_peak_cgroup_reduction_percent": 40.6327517275934,
+		"original_completed_at_384_mib": 0,
+		"blood_completed_at_384_mib": 3
+	},
+	"blocks": [
+		{
+			"region": "iowa",
+			"block_zxy": [10, 30, 47],
+			"bbox_lonlat": {
+				"west": -95.625,
+				"south": 40.97989806962015,
+				"east": -92.8125,
+				"north": 43.06888777416962
+			},
+			"osm_timestamp": "2026-12-31T21:24:20Z",
+			"input_sha256": {
+				"N39W093.tif": "229916a17df38711c306bd3cddceebf5d0ffe961bab44159adfa4e308356543d",
+				"N39W096.tif": "e2a14c446dc62b6303d416c37cdac7224e7231b648a2aeeac6dd5283e0d9d273",
+				"N42W093.tif": "70c1445791bf702af292d4358b2cbbd215f87a84a1d7365cdf0c990c8a254c0b",
+				"N42W096.tif": "3176a349a703815b842ec1285364c57c91bbf989187a59b896d77babd649f8a3",
+				"iowa.osm.pbf": "43f882edb59842df12ae40224a2428de894dbd540876ce886ce8f46cf7061f22"
+			},
+			"at_1024_mib": {
+				"original_s": 31.018,
+				"blood_s": 24.169,
+				"original_outline_s": 7.875,
+				"blood_outline_s": 1.768,
+				"original_peak_cgroup_bytes": 898764800,
+				"blood_peak_cgroup_bytes": 485253120,
+				"tiles": 64,
+				"compressed_mvt_payloads_identical": 64,
+				"rounded_fgb_sha256": "ad35f06d7fa9f524a129d7e5b9b07d59551d18e021a5a87d1e26a60700ecc198",
+				"rounded_fgb_identical": true
+			},
+			"at_384_mib": {
+				"original": {
+					"completed": false,
+					"elapsed_s": 24.118,
+					"oom_kills": 1,
+					"failed_stage": "outline"
+				},
+				"blood": {
+					"completed": true,
+					"elapsed_s": 27.906,
+					"oom_kills": 0,
+					"failed_stage": null
+				},
+				"compressed_mvt_payloads_identical_to_original_1024_mib": 64,
+				"rounded_fgb_identical_to_original_1024_mib": true
+			}
+		},
+		{
+			"region": "arizona",
+			"block_zxy": [10, 24, 50],
+			"bbox_lonlat": {
+				"west": -112.5,
+				"south": 34.30714385628804,
+				"east": -109.6875,
+				"north": 36.5978891330702
+			},
+			"osm_timestamp": "2026-12-31T21:24:20Z",
+			"input_sha256": {
+				"N33W114.tif": "8499d64226784344486b3255cf368f1d62f8e33bf2a99ba3e7d2b89f3b96a93d",
+				"N33W111.tif": "17bf110dc6844799e54ca14257c64fe4cd5c1ae41b996fe3c97d31ad4a15bca1",
+				"N36W114.tif": "6be14fc314cb098583c0a45a8f2b702cdf1cdc784066e3ab7792efaeab2c1e7a",
+				"N36W111.tif": "07d1fdbf36e9ed12520da4805a37d1f6812c1aeb3c3ef519fc0a43e42647949e",
+				"arizona.osm.pbf": "7ab08a02e5eba184c52fc6eabdf48de9c7adc0d8b1a18d0685864da70686b8fc"
+			},
+			"at_1024_mib": {
+				"original_s": 32.675,
+				"blood_s": 24.504,
+				"original_outline_s": 9.793,
+				"blood_outline_s": 1.857,
+				"original_peak_cgroup_bytes": 1073741824,
+				"blood_peak_cgroup_bytes": 670035968,
+				"tiles": 64,
+				"compressed_mvt_payloads_identical": 64,
+				"rounded_fgb_sha256": "2497587f89fa4c828d3b1fe15bc49c8bb841fedbc5429bcf23acb181c0a59ed8",
+				"rounded_fgb_identical": true
+			},
+			"at_384_mib": {
+				"original": {
+					"completed": false,
+					"elapsed_s": 22.38,
+					"oom_kills": 1,
+					"failed_stage": "outline"
+				},
+				"blood": {
+					"completed": false,
+					"elapsed_s": 23.676,
+					"oom_kills": 1,
+					"failed_stage": "simplify"
+				},
+				"compressed_mvt_payloads_identical_to_original_1024_mib": null,
+				"rounded_fgb_identical_to_original_1024_mib": true
+			}
+		},
+		{
+			"region": "michigan",
+			"block_zxy": [10, 33, 46],
+			"bbox_lonlat": {
+				"west": -87.18749999999999,
+				"south": 43.06888777416962,
+				"east": -84.375,
+				"north": 45.08903556483103
+			},
+			"osm_timestamp": "2026-12-31T21:24:20Z",
+			"input_sha256": {
+				"N42W090.tif": "268ba93d5f8ed18fdbf2166810562339bd6a21681e22715bf9f4de8bd8fd5a4e",
+				"N42W087.tif": "431239f944de5c9eb2721949ef03134fa13bff7f868f1aaf3e1033ffd6275860",
+				"N45W090.tif": "e7b4faef49731bbb34661ff42cb55ad4bc9af0f03e5c820504fc3d4a8ef7d782",
+				"N45W087.tif": "66e872ece0a25d2b72751c6b4f99639eb536d3d511695e01e4aeeb027520cad4",
+				"michigan.osm.pbf": "4154795c93a5e9d6e84b0203d864967a1398321004b8dddd791baa0fc08623a0"
+			},
+			"at_1024_mib": {
+				"original_s": 26.459,
+				"blood_s": 20.658,
+				"original_outline_s": 7.257,
+				"blood_outline_s": 1.801,
+				"original_peak_cgroup_bytes": 871989248,
+				"blood_peak_cgroup_bytes": 521252864,
+				"tiles": 64,
+				"compressed_mvt_payloads_identical": 64,
+				"rounded_fgb_sha256": "3ae6f854aa89016f9f36daabf2aa6dd914272da679d0af1c4efaa6895a859b1a",
+				"rounded_fgb_identical": true
+			},
+			"at_384_mib": {
+				"original": {
+					"completed": false,
+					"elapsed_s": 19.553,
+					"oom_kills": 1,
+					"failed_stage": "outline"
+				},
+				"blood": {
+					"completed": true,
+					"elapsed_s": 24.055,
+					"oom_kills": 0,
+					"failed_stage": null
+				},
+				"compressed_mvt_payloads_identical_to_original_1024_mib": 64,
+				"rounded_fgb_identical_to_original_1024_mib": true
+			}
+		},
+		{
+			"region": "california",
+			"block_zxy": [10, 20, 49],
+			"bbox_lonlat": {
+				"west": -123.75,
+				"south": 36.5978891330702,
+				"east": -120.9375,
+				"north": 38.8225909761771
+			},
+			"osm_timestamp": "2026-12-31T21:24:20Z",
+			"input_sha256": {
+				"N36W126.tif": "2a1968b0678ca09d193a63d9b1c0c3b716e60272eb583271496abfd210056288",
+				"N36W123.tif": "cd255268fb81c7073bf10e5325e1d11c601dde5dc5ccd9c1f0b40a8bcb8a9b29",
+				"N39W126.tif": "76b7f03b077659ca5e396fe0e4e4f415639cb81d2b4650bc90839e7082735b3f",
+				"N39W123.tif": "e5b42c591b58da45ed253e13ea4b365678882a9ada0af1c8d4e8cfc1be5751ff",
+				"california.osm.pbf": "ba7abec30de53148aebbf8560178132d313e94c19e17424d2ca39ea1ecf9a916",
+				"water-polygons-split-3857.zip": "7a2d82b2b4423e57c24c789146bb3fe7729669455cb9a4eeb7abdb74e6780932"
+			},
+			"at_1024_mib": {
+				"original_s": 26.143,
+				"blood_s": 20.989,
+				"original_outline_s": 7.583,
+				"blood_outline_s": 1.367,
+				"original_peak_cgroup_bytes": 762925056,
+				"blood_peak_cgroup_bytes": 449798144,
+				"tiles": 46,
+				"compressed_mvt_payloads_identical": 46,
+				"rounded_fgb_sha256": "7f7f663ff74ce6a2702dbee7c3118892bd83d93221f2845d770042e087e29e66",
+				"rounded_fgb_identical": true
+			},
+			"at_384_mib": {
+				"original": {
+					"completed": false,
+					"elapsed_s": 20.495,
+					"oom_kills": 1,
+					"failed_stage": "outline"
+				},
+				"blood": {
+					"completed": true,
+					"elapsed_s": 23.426,
+					"oom_kills": 0,
+					"failed_stage": null
+				},
+				"compressed_mvt_payloads_identical_to_original_1024_mib": 46,
+				"rounded_fgb_identical_to_original_1024_mib": true
+			}
+		}
+	]
+}
