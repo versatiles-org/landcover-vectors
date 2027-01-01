@@ -181,6 +181,32 @@ stamped with a fingerprint of the parameters they were built with: after a chang
 names what changed and refuses to mix old and new. `npm run clean` clears them (the download stays), or point
 `LANDCOVER_DATA_DIR` at a fresh directory.
 
+### Optional Blood outline rounding
+
+Build the shared library with [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28). Set `LANDCOVER_BLOOD_KERNEL` to opt in and `LANDCOVER_BLOOD_GDAL` to the GDAL shared library from the same Pixi environment used for the build. The adapter uses the existing Pixi Python and NumPy.
+
+```sh
+kernel_dir="$(mktemp -d)"
+export LANDCOVER_BLOOD_KERNEL="$kernel_dir/frontier-outline.so"
+(cd native/outline && blood build --emit cdylib -o "$LANDCOVER_BLOOD_KERNEL")
+export LANDCOVER_BLOOD_GDAL="$PWD/.pixi/envs/default/lib/libgdal.so"
+export LANDCOVER_DATA_DIR="$PWD/data-blood"
+pixi run test
+pixi run build
+```
+
+On macOS, use `.dylib` for both library paths. Provide the prepared source data with `LANDCOVER_SOURCE_DIR` when sharing it with an existing build. A separate data directory keeps the backend fingerprints and cached tiles independent.
+
+The [four-block benchmark](doc/blood-outline-benchmark.json) originally compared the Node.js outline stage with Blood and the streaming GDAL adapter under GEOS 3.14.1. Only outline rounding changed between methods. At a 1 GiB cgroup limit, the median reduction was 22% for whole-block time and 41% for peak container memory. All 238 compressed vector tile payloads matched byte for byte. At 384 MiB with swap disabled, Blood completed three of the four blocks. Arizona completed rounding and ran out of memory during GDAL coverage simplification. The original implementation ran out of memory during rounding in all four runs at that limit.
+
+With GEOS 3.15.1 installed from the updated Pixi lockfile, Blood completed all four blocks at **368 MiB** with swap disabled. All 238 compressed MVT payloads still matched the original 1 GiB Node.js references byte for byte.
+
+To compare two generated block files, run the payload verifier. It reports the first differing tile and exits with an error if the keys or compressed bytes differ.
+
+```sh
+pixi run node native/outline/compare_tiles.mjs original.mbtiles blood.mbtiles
+```
+
 ## How it works
 
 Each step reads what an earlier one wrote; all files are under `data/`:

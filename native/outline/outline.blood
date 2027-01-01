@@ -1,0 +1,167 @@
+namespace frontier
+
+// Ports the shared-edge rounding in VersaTiles landcover-vectors, lib/outline.ts
+// (Unlicense). Coordinates are packed as x | y << 16 in raster grid units.
+priv fn outline_x(point: u32) -> i64 { (point & 65535).to_i64() }
+priv fn outline_y(point: u32) -> i64 { (point >> 16).to_i64() }
+
+priv fn outline_sign(number: i64) -> i64 {
+    if number > 0 { 1 } else if number < 0 { -1 } else { 0 }
+}
+
+@export("mark_outline_edges")
+pub fn mark_outline_edges(ring: [u32], mut mask: [u8], width: u32) -> u64 {
+    let stride = width.to_i64() + 1
+    for i in 0..ring.len()-1 {
+        let ax = outline_x(ring[i])
+        let ay = outline_y(ring[i])
+        let bx = outline_x(ring[i+1])
+        let by = outline_y(ring[i+1])
+        if ax != bx && ay != by {
+            return std.u64.MAX
+        }
+        let at = ay*stride + ax
+        let end = by*stride + bx
+        let step = outline_sign(bx-ax) + stride*outline_sign(by-ay)
+        let forward: u8 = if bx > ax { 1 } else if bx < ax { 2 } else if by > ay { 4 } else { 8 }
+        let backward: u8 = if bx > ax { 2 } else if bx < ax { 1 } else if by > ay { 8 } else { 4 }
+        while at != end {
+            mask[at.to_u64()] |= forward
+            at += step
+            mask[at.to_u64()] |= backward
+        }
+    }
+    0
+}
+
+priv fn outline_node(mask: [u8], width: i64, height: i64, x: i64, y: i64) -> bool {
+    if x == 0 || y == 0 || x == width || y == height {
+        return true
+    }
+    let edges = mask[(y*(width+1)+x).to_u64()]
+    // Exactly two bits mark a point that is interior to an unbranched chain.
+    edges != 3 && edges != 5 && edges != 6 && edges != 9 && edges != 10 && edges != 12
+}
+
+@export("collect_outline_points")
+pub fn collect_outline_points(ring: [u32], mask: [u8], mut points: [u64], width: u32, height: u32) -> u64 {
+    let count: u64 = 0
+    let n = ring.len()-1
+    for i in 0..n {
+        let point = ring[i]
+        let before = ring[if i == 0 { n-1 } else { i-1 }]
+        let x = outline_x(point)
+        let y = outline_y(point)
+        let bx = outline_x(ring[i+1])
+        let by = outline_y(ring[i+1])
+        let dx = outline_sign(bx-x)
+        let dy = outline_sign(by-y)
+        let straight = outline_sign(x-outline_x(before)) == dx && outline_sign(y-outline_y(before)) == dy
+        let node = outline_node(mask, width.to_i64(), height.to_i64(), x, y)
+        if node || !straight {
+            points[count] = point.to_u64() | (if node { 1u64 << 32 } else { 0u64 })
+            count += 1
+        }
+        let xx = x+dx
+        let yy = y+dy
+        while xx != bx || yy != by {
+            if outline_node(mask, width.to_i64(), height.to_i64(), xx, yy) {
+                points[count] = (1u64 << 32) | (yy.to_u64() << 16) | xx.to_u64()
+                count += 1
+            }
+            xx += dx
+            yy += dy
+        }
+    }
+    count
+}
+
+priv fn put_outline_xy(mut output: [f64], at: u64, x: f64, y: f64) {
+    output[2*at] = x
+    output[2*at+1] = y
+}
+
+priv fn outline_cut(chain: [f64], a: u64, b: u64, cap: f64, mut output: [f64], at: u64) -> u64 {
+    let x = chain[2*a]
+    let y = chain[2*a+1]
+    let bx = chain[2*b]
+    let by = chain[2*b+1]
+    let dx = bx-x
+    let dy = by-y
+    let length = if dx == 0.0 { std.f64.abs(dy) } else if dy == 0.0 { std.f64.abs(dx) } else { std.f64.hypot(dx, dy) }
+    if length <= 2.0*cap {
+        put_outline_xy(mut output, at, (x+bx)/2.0, (y+by)/2.0)
+        return at+1
+    }
+    let ratio = cap/length
+    put_outline_xy(mut output, at, x+dx*ratio, y+dy*ratio)
+    put_outline_xy(mut output, at+1, bx-dx*ratio, by-dy*ratio)
+    at+2
+}
+
+priv fn outline_pass(chain: [f64], n: u64, closed: bool, cap: f64, mut output: [f64]) -> u64 {
+    if !closed && n < 3 {
+        for i in 0..2*n {
+            output[i] = chain[i]
+        }
+        return n
+    }
+    let count: u64 = 0
+    if !closed {
+        put_outline_xy(mut output, 0, chain[0], chain[1])
+        count = 1
+    }
+    for i in 0..n-1 {
+        count = outline_cut(chain, i, i+1, cap, mut output, count)
+    }
+    if closed {
+        return outline_cut(chain, n-1, 0, cap, mut output, count)
+    }
+    put_outline_xy(mut output, count, chain[2*n-2], chain[2*n-1])
+    count+1
+}
+
+priv fn emit_outline_chain(points: [u64], start: u64, n: u64, closed: bool, cap: f64, passes: u32,
+    mut first: [f64], mut second: [f64], mut output: [f64], offset: u64) -> u64 {
+    for i in 0..n {
+        let point = points[(start+i)%points.len()].to_u32()
+        put_outline_xy(mut first, i, outline_x(point).to_f64(), outline_y(point).to_f64())
+    }
+    let count = n
+    for pass in 0..passes.to_u64() {
+        if pass%2 == 0 {
+            count = outline_pass(first, count, closed, cap, mut second)
+        } else {
+            count = outline_pass(second, count, closed, cap, mut first)
+        }
+    }
+    let emit = if closed { count } else { count-1 }
+    for i in 0..2*emit {
+        output[2*offset+i] = if passes%2 == 0 { first[i] } else { second[i] }
+    }
+    offset+emit
+}
+
+@export("round_outline")
+pub fn round_outline(points: [u64], mut first: [f64], mut second: [f64], mut output: [f64], cap: f64, passes: u32) -> u64 {
+    let count: u64 = 0
+    let start: u64 = 0
+    let n = points.len()
+    while start < n && points[start] >> 32 == 0 {
+        start += 1
+    }
+    if start == n {
+        count = emit_outline_chain(points, 0, n, true, cap, passes, mut first, mut second, mut output, 0)
+    } else {
+        let begin = start
+        for i in start+1..=start+n {
+            if points[i%n] >> 32 != 0 {
+                count = emit_outline_chain(points, begin, i-begin+1, false, cap, passes,
+                    mut first, mut second, mut output, count)
+                begin = i
+            }
+        }
+    }
+    put_outline_xy(mut output, count, output[0], output[1])
+    count+1
+}

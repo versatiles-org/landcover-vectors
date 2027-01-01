@@ -5,6 +5,7 @@
 import { spawn } from 'node:child_process';
 import { createWriteStream } from 'node:fs';
 import fs from 'node:fs/promises';
+import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
@@ -24,6 +25,24 @@ export async function roundCoverageProcess(
 	params: OutlineParams,
 	scratch: string,
 ): Promise<void> {
+	const kernel = process.env.LANDCOVER_BLOOD_KERNEL;
+	if (kernel) {
+		const gdal = process.env.LANDCOVER_BLOOD_GDAL;
+		if (!gdal) throw new Error('Set LANDCOVER_BLOOD_GDAL to the GDAL shared library when using the Blood kernel.');
+		await runQuiet(
+			'python',
+			fileURLToPath(new URL('../native/outline/round_coverage.py', import.meta.url)),
+			input,
+			output,
+			path.resolve(kernel),
+			path.resolve(gdal),
+			['--size', px.width, px.height],
+			['--bounds', w.minx, w.miny, w.maxx, w.maxy],
+			['--cap', params.cap],
+			['--passes', params.passes],
+		);
+		return;
+	}
 	await runQuiet(
 		process.execPath,
 		`--max-old-space-size=${HEAP_MB}`,

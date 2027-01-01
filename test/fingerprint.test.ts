@@ -59,16 +59,18 @@ describe('fingerprint', () => {
 					'-e',
 					"import('./lib/fingerprint.ts').then((f) => console.log(f.fingerprint(f.cacheValues())))",
 				],
-				{ cwd: repoRoot, encoding: 'utf8', env: { ...process.env, ...env } },
+				{ cwd: repoRoot, encoding: 'utf8', env: { ...process.env, LANDCOVER_BLOOD_KERNEL: '', ...env } },
 			).stdout.trim();
 		const base = fp({});
 		const variants = (
-			[{ LANDCOVER_DETAIL_PX: '2' }, { LANDCOVER_SIEVE_RENDERED: '4' }, { LANDCOVER_SIEVE_RENDERED: '0' }] as Record<
-				string,
-				string
-			>[]
+			[
+				{ LANDCOVER_DETAIL_PX: '2' },
+				{ LANDCOVER_SIEVE_RENDERED: '4' },
+				{ LANDCOVER_SIEVE_RENDERED: '0' },
+				{ LANDCOVER_BLOOD_KERNEL: '/tmp/frontier-outline.so' },
+			] as Record<string, string>[]
 		).map(fp);
-		assert.equal(new Set([base, ...variants]).size, 4, 'every override must move the fingerprint');
+		assert.equal(new Set([base, ...variants]).size, 5, 'every override must move the fingerprint');
 	});
 
 	test('the source stamp tracks the raster resolution', () => {

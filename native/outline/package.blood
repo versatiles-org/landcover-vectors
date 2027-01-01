@@ -1,0 +1,5 @@
+Package {
+    name: "frontier"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["mark_outline_edges", "collect_outline_points", "round_outline"] }
+}
