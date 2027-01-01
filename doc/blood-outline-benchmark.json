@@ -5,7 +5,8 @@
 		"blood": "0.0.28",
 		"gdal": "3.13.3",
 		"node": "26.12.1",
-		"tippecanoe": "2.79.0"
+		"tippecanoe": "2.79.0",
+		"geos": "3.14.1"
 	},
 	"protocol": "One sequential run per block, implementation and cap. Linux cgroup v2 with swap disabled. Peak is memory.peak, including page cache. Both cases use GDAL polygonization, coverage simplification and Tippecanoe. Timing starts with the prepared regional rasters and ends with the block MBTiles. All blocks use default z10 options.",
 	"input": "ESA WorldCover v200 and matching Geofabrik OSM snapshots. California uses the upstream OSM water polygons rasterized with half-pixel simplification.",
@@ -205,5 +206,73 @@
 				"rounded_fgb_identical_to_original_1024_mib": true
 			}
 		}
-	]
+	],
+	"geos_3_15_1_at_368_mib": {
+		"protocol": "One sequential run per block in the Linux ARM64 environment installed with pixi install --locked. The Blood kernel, prepared rasters, and block parameters match the original benchmark. The cgroup v2 cap is 368 MiB with swap disabled; memory.peak includes the page cache.",
+		"versions": {
+			"blood": "0.0.28",
+			"gdal": "3.13.3",
+			"geos": "3.15.1",
+			"node": "26.12.1",
+			"tippecanoe": "2.79.0",
+			"pixi": "0.87.0"
+		},
+		"conda_linux_aarch64": {
+			"gdal": "gdal-3.13.3-np2py315h1412a0b_13",
+			"libgdal_core": "libgdal-core-3.13.3-h57f2d5a_13",
+			"geos": "geos-3.15.1-hfb11796_1"
+		},
+		"pixi_lock_sha256": "6911793c8665b070067d5588a6555783535bcbdc13ab464a51f5833c1e94b300",
+		"memory_limit_mib": 368,
+		"swap_limit_mib": 0,
+		"verification": "Use native/outline/compare_tiles.mjs to compare the key set and every raw compressed tile_data value against the original Node.js outline and GEOS 3.14.1 control at 1 GiB, by zoom, column, and TMS row.",
+		"completed_blocks": 4,
+		"exact_compressed_mvt_payloads": 238,
+		"blocks": [
+			{
+				"region": "iowa",
+				"block_zxy": [10, 30, 47],
+				"whole_block_s": 27.963,
+				"outline_s": 1.917,
+				"simplify_s": 2.972,
+				"peak_cgroup_bytes": 385875968,
+				"simplify_sampled_peak_anon_bytes": 301006848,
+				"oom_kills": 0,
+				"compressed_mvt_payloads_identical_to_original_1024_mib": 64
+			},
+			{
+				"region": "arizona",
+				"block_zxy": [10, 24, 50],
+				"whole_block_s": 29.546,
+				"outline_s": 2.049,
+				"simplify_s": 5.217,
+				"peak_cgroup_bytes": 385875968,
+				"simplify_sampled_peak_anon_bytes": 364572672,
+				"oom_kills": 0,
+				"compressed_mvt_payloads_identical_to_original_1024_mib": 64
+			},
+			{
+				"region": "michigan",
+				"block_zxy": [10, 33, 46],
+				"whole_block_s": 24.545,
+				"outline_s": 2.063,
+				"simplify_s": 3.124,
+				"peak_cgroup_bytes": 385875968,
+				"simplify_sampled_peak_anon_bytes": 297328640,
+				"oom_kills": 0,
+				"compressed_mvt_payloads_identical_to_original_1024_mib": 64
+			},
+			{
+				"region": "california",
+				"block_zxy": [10, 20, 49],
+				"whole_block_s": 21.784,
+				"outline_s": 1.441,
+				"simplify_s": 2.066,
+				"peak_cgroup_bytes": 385875968,
+				"simplify_sampled_peak_anon_bytes": 263475200,
+				"oom_kills": 0,
+				"compressed_mvt_payloads_identical_to_original_1024_mib": 46
+			}
+		]
+	}
 }

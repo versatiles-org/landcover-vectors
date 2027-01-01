@@ -17,6 +17,7 @@ tippecanoe = ">=2.79"
 curl = "*"
 osmium-tool = ">=1.16" # cuts the planet to its land use (lib/osmland.ts)
 nodejs = ">=22.18"
+geos = "3.15.1.*" # shares coverage edge coordinates during simplification
 
 [tasks]
 # npm's own dependencies, reinstalled only when package-lock.json changes

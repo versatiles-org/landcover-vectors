@@ -197,7 +197,9 @@ pixi run build
 
 On macOS, use `.dylib` for both library paths. Provide the prepared source data with `LANDCOVER_SOURCE_DIR` when sharing it with an existing build. A separate data directory keeps the backend fingerprints and cached tiles independent.
 
-The [four-block benchmark](doc/blood-outline-benchmark.json) compares the original Node.js outline stage with Blood and the streaming GDAL adapter. Only outline rounding changes between methods. At a 1 GiB cgroup limit, the median reduction was 22% for whole-block time and 41% for peak container memory. All 238 compressed vector tile payloads matched byte for byte. At 384 MiB with swap disabled, Blood completed three of the four blocks. Arizona completed rounding and ran out of memory during GDAL coverage simplification. The original implementation ran out of memory during rounding in all four runs at that limit.
+The [four-block benchmark](doc/blood-outline-benchmark.json) originally compared the Node.js outline stage with Blood and the streaming GDAL adapter under GEOS 3.14.1. Only outline rounding changed between methods. At a 1 GiB cgroup limit, the median reduction was 22% for whole-block time and 41% for peak container memory. All 238 compressed vector tile payloads matched byte for byte. At 384 MiB with swap disabled, Blood completed three of the four blocks. Arizona completed rounding and ran out of memory during GDAL coverage simplification. The original implementation ran out of memory during rounding in all four runs at that limit.
+
+With GEOS 3.15.1 installed from the updated Pixi lockfile, Blood completed all four blocks at **368 MiB** with swap disabled. All 238 compressed MVT payloads still matched the original 1 GiB Node.js references byte for byte.
 
 To compare two generated block files, run the payload verifier. It reports the first differing tile and exits with an error if the keys or compressed bytes differ.
 
